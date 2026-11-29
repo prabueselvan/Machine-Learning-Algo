@@ -1,0 +1,13 @@
+
+numpy
+pandas
+gensim
+scikit-learn
+joblib
+nltk
+spacy
+fastapi
+uvicorn[standard]
+pytest
+httpx
+joblib

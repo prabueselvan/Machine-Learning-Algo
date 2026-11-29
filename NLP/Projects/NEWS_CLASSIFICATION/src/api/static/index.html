@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Newsroom — AI news classifier</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #18251f;
+      background: #f5f4ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #18251f;
+      --muted: #737a72;
+      --line: #e3e3db;
+      --green: #c9f36a;
+      --deep-green: #25412e;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      padding: 0 max(24px, calc((100vw - 1180px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: #fbfaf6;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--deep-green);
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .brand-name { font-size: 16px; font-weight: 760; letter-spacing: -.04em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .model-status { display: flex; align-items: center; gap: 8px; color: #5d695f; font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #77b94c; box-shadow: 0 0 0 3px #77b94c20; }
+    main { width: min(100% - 48px, 1080px); margin: 62px auto 72px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: #65715f; font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: #7f925f; content: ""; }
+    .hero { max-width: 660px; margin-bottom: 35px; }
+    h1 { margin: 14px 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 6vw, 64px); font-weight: 500; letter-spacing: -.055em; line-height: .99; }
+    .hero p { max-width: 560px; margin: 0; color: #687168; font-size: 15px; line-height: 1.7; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); align-items: stretch; gap: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: #fffefa; box-shadow: 0 12px 35px #253a2410; }
+    .compose { padding: 24px; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 15px; font-weight: 760; letter-spacing: -.02em; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .counter { flex: none; padding-top: 2px; color: #8a9087; font-size: 11px; font-variant-numeric: tabular-nums; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 244px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid #dedfd6;
+      border-radius: 12px;
+      outline: none;
+      background: #fbfaf6;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.7;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    textarea::placeholder { color: #a0a49b; }
+    textarea:focus { border-color: #718b58; box-shadow: 0 0 0 3px #718b581b; }
+    .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .examples-label { margin-right: 2px; color: #7c8279; font-size: 11px; }
+    .example, .clear {
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid #e4e5dc;
+      border-radius: 8px;
+      background: transparent;
+      color: #515b50;
+      font-size: 11px;
+      transition: .16s ease;
+    }
+    .example:hover, .clear:hover { border-color: #a9bc91; background: #f7f8f0; }
+    .actions { display: flex; align-items: center; gap: 11px; margin-top: 20px; }
+    .classify {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--deep-green);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .16s ease, background .16s ease;
+    }
+    .classify:hover:not(:disabled) { transform: translateY(-1px); background: #34593e; }
+    .classify:disabled { cursor: wait; opacity: .72; }
+    .arrow { color: var(--green); font-size: 17px; line-height: 1; }
+    .clear { min-height: 42px; padding-inline: 13px; font-size: 12px; }
+    .error { display: none; margin: 13px 0 0; color: #a13c32; font-size: 12px; line-height: 1.5; }
+    .error.visible { display: block; }
+    .result-card { display: flex; min-height: 100%; flex-direction: column; padding: 24px; background: #eef0e8; }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #76806e; font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .result-icon { display: grid; width: 33px; height: 33px; place-items: center; border: 1px solid #dce1d3; border-radius: 50%; color: #50684b; font-size: 15px; }
+    .result-body { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 35px 0; }
+    .result-kicker { margin-bottom: 10px; color: #7b8276; font-size: 12px; }
+    .category { margin: 0; color: #273d2c; font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 4vw, 48px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; overflow-wrap: anywhere; }
+    .result-description { max-width: 280px; margin: 12px 0 0; color: #758072; font-size: 12px; line-height: 1.65; }
+    .placeholder { color: #a2a99b; }
+    .result-foot { padding-top: 14px; border-top: 1px solid #d9ded2; color: #7b8276; font-size: 11px; line-height: 1.55; }
+    .result-foot strong { color: #495947; font-weight: 650; }
+    .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; color: #8a8f84; font-size: 10px; }
+    @media (max-width: 720px) {
+      main { width: min(100% - 32px, 540px); margin-top: 42px; }
+      .workspace { grid-template-columns: 1fr; }
+      .result-card { min-height: 250px; }
+      .result-body { padding: 26px 0; }
+      .category { font-size: 38px; }
+    }
+    @media (max-width: 440px) {
+      .topbar { min-height: 66px; padding-inline: 16px; }
+      .model-status { font-size: 0; }
+      .model-status .status-dot { width: 9px; height: 9px; }
+      main { width: min(100% - 24px, 540px); margin-top: 34px; }
+      .compose, .result-card { padding: 18px; }
+      textarea { min-height: 210px; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">N</div>
+      <div>
+        <div class="brand-name">Newsroom</div>
+        <div class="brand-caption">Intelligence desk</div>
+      </div>
+    </div>
+    <div class="model-status"><span class="status-dot" aria-hidden="true"></span>Classifier ready</div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">News classification</div>
+      <h1 id="page-title">Every story has<br>a place.</h1>
+      <p>Drop in a headline or article and let the model find its section. Get a category in seconds, ready for your newsroom workflow.</p>
+    </section>
+
+    <section class="workspace" aria-label="News classifier">
+      <form id="classifier" class="card compose">
+        <div class="card-heading">
+          <div>
+            <h2>Your story</h2>
+            <p class="hint">Paste a headline, a paragraph, or the full article.</p>
+          </div>
+          <span id="counter" class="counter">0 / 100,000</span>
+        </div>
+        <label for="news-text" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">News headline or article text</label>
+        <textarea id="news-text" name="text" maxlength="100000" placeholder="Paste your news story here..." required></textarea>
+        <div class="examples" aria-label="Sample stories">
+          <span class="examples-label">Try a sample</span>
+          <button class="example" type="button" data-example="technology">Technology</button>
+          <button class="example" type="button" data-example="sports">Sports</button>
+          <button class="example" type="button" data-example="world">World</button>
+        </div>
+        <div class="actions">
+          <button id="submit" class="classify" type="submit">Classify story <span class="arrow" aria-hidden="true">↗</span></button>
+          <button id="clear" class="clear" type="button">Clear</button>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <aside class="card result-card" aria-live="polite" aria-atomic="true">
+        <div class="result-top"><span>Classification</span><span class="result-icon" aria-hidden="true">✳</span></div>
+        <div class="result-body">
+          <div id="result-kicker" class="result-kicker">Your result will appear here</div>
+          <p id="category" class="category placeholder">Awaiting story</p>
+          <p id="result-description" class="result-description">Add some news text and select “Classify story” to see where it belongs.</p>
+        </div>
+        <div class="result-foot"><strong>Powered by your trained model</strong><br>Text is processed locally by this app.</div>
+      </aside>
+    </section>
+
+    <footer class="footer"><span>Newsroom · AI classification</span><span>Headline or full article supported</span></footer>
+  </main>
+
+  <script>
+    const form = document.querySelector("#classifier");
+    const textarea = document.querySelector("#news-text");
+    const counter = document.querySelector("#counter");
+    const submitButton = document.querySelector("#submit");
+    const clearButton = document.querySelector("#clear");
+    const error = document.querySelector("#error");
+    const category = document.querySelector("#category");
+    const resultKicker = document.querySelector("#result-kicker");
+    const resultDescription = document.querySelector("#result-description");
+    const examples = {
+      technology: "Researchers have unveiled a new artificial intelligence system that can translate dozens of languages in real time, opening up new possibilities for communication.",
+      sports: "The national team secured a dramatic victory in the final minutes, winning the championship after a season marked by record-breaking performances.",
+      world: "Leaders from across the region met today to discuss a new climate agreement focused on clean energy investment and cross-border cooperation."
+    };
+
+    function updateCounter() {
+      counter.textContent = `${textarea.value.length.toLocaleString()} / 100,000`;
+    }
+
+    function showError(message) {
+      error.textContent = message;
+      error.classList.add("visible");
+    }
+
+    textarea.addEventListener("input", updateCounter);
+
+    document.querySelectorAll("[data-example]").forEach(button => {
+      button.addEventListener("click", () => {
+        textarea.value = examples[button.dataset.example];
+        updateCounter();
+        textarea.focus();
+        error.classList.remove("visible");
+      });
+    });
+
+    clearButton.addEventListener("click", () => {
+      textarea.value = "";
+      updateCounter();
+      error.classList.remove("visible");
+      category.textContent = "Awaiting story";
+      category.classList.add("placeholder");
+      resultKicker.textContent = "Your result will appear here";
+      resultDescription.textContent = "Add some news text and select “Classify story” to see where it belongs.";
+      textarea.focus();
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const text = textarea.value.trim();
+      error.classList.remove("visible");
+
+      if (!text) {
+        showError("Enter a headline or article before classifying.");
+        textarea.focus();
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.innerHTML = 'Classifying… <span class="arrow" aria-hidden="true">↗</span>';
+      resultKicker.textContent = "Analyzing your story";
+      category.textContent = "Working…";
+      category.classList.add("placeholder");
+      resultDescription.textContent = "The model is reading the text and choosing a category.";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          const detail = Array.isArray(payload.detail)
+            ? payload.detail.map(item => item.msg).join(" ")
+            : payload.detail;
+          throw new Error(detail || "The classification request failed.");
+        }
+        if (typeof payload.category !== "string" || !payload.category.trim()) {
+          throw new Error("The model returned an unexpected response.");
+        }
+
+        const label = payload.category.replaceAll("_", " ");
+        category.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        category.classList.remove("placeholder");
+        resultKicker.textContent = "This story belongs in";
+        resultDescription.textContent = "Category selected by the news classification model.";
+      } catch (requestError) {
+        resultKicker.textContent = "Classification unavailable";
+        category.textContent = "Try again";
+        resultDescription.textContent = "Check that the classification service is running, then retry.";
+        showError(requestError.message || "Could not reach the classification service.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Classify story <span class="arrow" aria-hidden="true">↗</span>';
+      }
+    });
+  </script>
+</body>
+</html>

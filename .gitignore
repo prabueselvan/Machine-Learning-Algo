@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python environments
+*_env/
+venv/
+.venv/
+env/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Jupyter / Anaconda
+.ipynb_checkpoints/
+anaconda_projects/
+
+# Files over GitHub's 100 MB limit (kept locally only)
+NLP/Projects/Legal-Clause/ML Concepts/Project 6 Product Recommendation Similarity System/Amazon-Products.csv
+NLP/Projects/Project-8/Next Word Prediction aI System/distilgpt2/model.safetensors

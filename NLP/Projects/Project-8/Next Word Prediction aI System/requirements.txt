@@ -1,0 +1,6 @@
+Flask>=3.0,<4.0
+numpy>=1.26,<2.0
+tensorflow>=2.16,<2.17
+torch>=2.2
+transformers>=4.40,<5.0
+safetensors>=0.4

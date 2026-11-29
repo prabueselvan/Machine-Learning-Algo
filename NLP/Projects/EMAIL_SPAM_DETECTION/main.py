@@ -12,6 +12,6 @@
 # print (clean_text(sample))
 
 # # Step 3
-# from src.data.process_dataset import process_dataset
+from src.data.process_dataset import process_dataset
 # process_dataset()
 

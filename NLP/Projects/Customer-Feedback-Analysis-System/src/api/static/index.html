@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Feedback Sentiment</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1c1f24;
+    --muted: #646b75;
+    --border: #dfe2e6;
+    --accent: #3b5bdb;
+    --accent-hover: #2f4bc0;
+    --pos: #1f8a4c;
+    --pos-bg: #e7f5ec;
+    --neg: #c92a2a;
+    --neg-bg: #fdecec;
+    --neu: #5c6570;
+    --neu-bg: #eef0f2;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #181b21;
+      --text: #e8eaed;
+      --muted: #9aa1ab;
+      --border: #2b3038;
+      --accent: #6b8cff;
+      --accent-hover: #8aa3ff;
+      --pos: #4cc982;
+      --pos-bg: #15291e;
+      --neg: #ff6b6b;
+      --neg-bg: #2f1719;
+      --neu: #a3abb5;
+      --neu-bg: #23272e;
+      --shadow: none;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 56px 20px 64px;
+  }
+
+  header { margin-bottom: 28px; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+  .subtitle { color: var(--muted); margin: 0; font-size: 16px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  /* Model picker: two selectable cards */
+  .models {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+  }
+  .models legend { padding: 0; }
+  .model-option { position: relative; }
+  .model-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .model-option .box {
+    display: block;
+    height: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color .15s, background .15s;
+  }
+  .model-option .name { display: block; font-weight: 600; font-size: 15px; }
+  .model-option .desc { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .model-option input:checked + .box {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  .model-option input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .model-option:hover .box { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .chip {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .actions { display: flex; align-items: center; gap: 14px; }
+  button.primary {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 26px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: background .15s;
+  }
+  @media (prefers-color-scheme: dark) { button.primary { color: #0f1115; } }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  .hint { font-size: 13px; color: var(--muted); }
+  kbd {
+    font-family: inherit;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+  }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Result */
+  #result { margin-top: 20px; display: none; }
+  #result.show { display: block; animation: rise .25s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .verdict .icon {
+    flex: none;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .verdict .icon svg { width: 26px; height: 26px; }
+  .verdict .label { font-size: 13px; color: var(--muted); margin: 0; }
+  .verdict .value { font-size: 26px; font-weight: 700; margin: 0; line-height: 1.2; text-transform: capitalize; }
+  .verdict .meta { margin-left: auto; text-align: right; }
+  .verdict .meta .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .positive { background: var(--pos-bg); }
+  .positive .icon { background: var(--pos); }
+  .positive .value { color: var(--pos); }
+  .negative { background: var(--neg-bg); }
+  .negative .icon { background: var(--neg); }
+  .negative .value { color: var(--neg); }
+  .neutral { background: var(--neu-bg); }
+  .neutral .icon { background: var(--neu); }
+  .neutral .value { color: var(--neu); }
+  @media (prefers-color-scheme: dark) { .verdict .icon { color: #0f1115; } }
+
+  h2 { font-size: 14px; font-weight: 600; margin: 0 0 12px; }
+
+  .bars { display: grid; gap: 10px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 44px;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .bar-row .name { color: var(--muted); }
+  .bar-row .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { height: 8px; background: var(--neu-bg); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; width: 0; transition: width .5s ease-out; }
+  .fill.positive { background: var(--pos); }
+  .fill.negative { background: var(--neg); }
+  .fill.neutral { background: var(--neu); }
+
+  /* VADER score meter, -1 to +1 */
+  .meter { margin-bottom: 22px; }
+  .meter-track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neg), var(--neu-bg) 50%, var(--pos));
+  }
+  .meter-marker {
+    position: absolute;
+    top: 50%;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 3px solid var(--text);
+    transform: translate(-50%, -50%);
+    left: 50%;
+    transition: left .5s ease-out;
+  }
+  .meter-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .error {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--neg-bg);
+    color: var(--neg);
+    font-size: 14px;
+  }
+  .error.show { display: block; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+  footer a { color: inherit; }
+
+  @media (max-width: 520px) {
+    main { padding-top: 32px; }
+    h1 { font-size: 25px; }
+    .models { grid-template-columns: 1fr; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Customer Feedback Analysis</p>
+    <h1>Sentiment Analyzer</h1>
+    <p class="subtitle">Enter a product review and choose a model to find out whether it is positive, negative or neutral.</p>
+  </header>
+
+  <form class="card" id="form" novalidate>
+    <fieldset class="models">
+      <legend class="field-label">Model</legend>
+      <label class="model-option">
+        <input type="radio" name="model" value="tfidf" checked>
+        <span class="box">
+          <span class="name">TF-IDF + Logistic Regression</span>
+          <span class="desc">Trained in this project on 1,048 product reviews</span>
+        </span>
+      </label>
+      <label class="model-option">
+        <input type="radio" name="model" value="vader">
+        <span class="box">
+          <span class="name">VADER</span>
+          <span class="desc">Rule-based scorer with ~7,500 rated words</span>
+        </span>
+      </label>
+    </fieldset>
+
+    <label class="field-label" for="text">Review</label>
+    <textarea id="text" placeholder="e.g. The screen is sharp and the battery lasts all day." maxlength="5000"></textarea>
+
+    <div class="examples">
+      <span>Try:</span>
+      <button type="button" class="chip">I love this tablet, works great</button>
+      <button type="button" class="chip">Worst product, stopped working in a week</button>
+      <button type="button" class="chip">The box arrived on Tuesday</button>
+      <button type="button" class="chip">Phone is good but the camera is poor</button>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary" id="predict">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Predict</span>
+      </button>
+      <span class="hint"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    </div>
+
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <section class="card" id="result" aria-live="polite">
+    <div class="verdict" id="verdict">
+      <div class="icon" id="verdict-icon"></div>
+      <div>
+        <p class="label">Sentiment</p>
+        <p class="value" id="verdict-value"></p>
+      </div>
+      <div class="meta">
+        <p class="label" id="meta-label"></p>
+        <div class="num" id="meta-value"></div>
+      </div>
+    </div>
+
+    <div class="meter" id="meter">
+      <h2>Compound score</h2>
+      <div class="meter-track"><div class="meter-marker" id="meter-marker"></div></div>
+      <div class="meter-scale"><span>−1 Negative</span><span>0</span><span>+1 Positive</span></div>
+    </div>
+
+    <h2 id="bars-title"></h2>
+    <div class="bars" id="bars"></div>
+
+    <p class="note" id="note"></p>
+  </section>
+
+  <footer>Served by FastAPI · <a href="/docs">API docs</a></footer>
+</main>
+
+<script>
+  const ICONS = {
+    positive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    negative: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    neutral:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  };
+  const ORDER = ["positive", "neutral", "negative"];
+
+  const form = document.getElementById("form");
+  const textEl = document.getElementById("text");
+  const btn = document.getElementById("predict");
+  const errorEl = document.getElementById("error");
+  const result = document.getElementById("result");
+
+  // Example chips fill the text box and run a prediction
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      textEl.value = chip.textContent;
+      form.requestSubmit();
+    });
+  });
+
+  // Re-run when the model changes, so the two are easy to compare
+  document.querySelectorAll('input[name="model"]').forEach(r => {
+    r.addEventListener("change", () => { if (textEl.value.trim()) form.requestSubmit(); });
+  });
+
+  // Cmd/Ctrl + Enter submits
+  textEl.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = textEl.value.trim();
+    const model = form.querySelector('input[name="model"]:checked').value;
+
+    if (!text) {
+      showError("Please enter a review first.");
+      textEl.focus();
+      return;
+    }
+
+    setLoading(true);
+    hideError();
+
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, model }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.detail === "string" ? data.detail : `Server returned ${res.status}.`;
+        throw new Error(msg);
+      }
+      render(data, model);
+    } catch (err) {
+      const msg = err instanceof TypeError
+        ? "Can't reach the API. Is the server running? Start it with: python -m uvicorn src.api.app:app --reload"
+        : err.message;
+      showError(msg);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  function render(data, model) {
+    const s = data.sentiment;
+    const verdict = document.getElementById("verdict");
+    verdict.className = "verdict " + s;
+    document.getElementById("verdict-icon").innerHTML = ICONS[s] || "";
+    document.getElementById("verdict-value").textContent = s;
+
+    const meter = document.getElementById("meter");
+    const metaLabel = document.getElementById("meta-label");
+    const metaValue = document.getElementById("meta-value");
+    const note = document.getElementById("note");
+
+    if (model === "vader") {
+      metaLabel.textContent = "Score";
+      metaValue.textContent = (data.score > 0 ? "+" : "") + data.score.toFixed(2);
+      meter.style.display = "block";
+      // map -1..+1 onto 0..100%
+      document.getElementById("meter-marker").style.left = ((data.score + 1) / 2 * 100) + "%";
+      document.getElementById("bars-title").textContent = "Share of words in the review";
+      note.textContent = "VADER scores each word from its built-in list and adjusts for “not”, “but”, capitals and “!”. Scores of +0.05 or more count as positive, −0.05 or less as negative.";
+    } else {
+      metaLabel.textContent = "Confidence";
+      metaValue.textContent = Math.round(data.confidence * 100) + "%";
+      meter.style.display = "none";
+      document.getElementById("bars-title").textContent = "Probability for each sentiment";
+      note.textContent = "This model only knows words that appear in its training reviews, which are mostly positive. Negative words it has never seen (like “worst”) are ignored, so try VADER to compare.";
+    }
+
+    const bars = document.getElementById("bars");
+    bars.innerHTML = "";
+    ORDER.forEach(label => {
+      const v = data.breakdown[label] ?? 0;
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML = `<span class="name"></span><div class="track"><div class="fill ${label}"></div></div><span class="pct"></span>`;
+      row.querySelector(".name").textContent = label[0].toUpperCase() + label.slice(1);
+      row.querySelector(".pct").textContent = Math.round(v * 100) + "%";
+      bars.appendChild(row);
+      // Reading offsetWidth makes the browser lay out width 0 first,
+      // so setting the real width right after animates the bar.
+      const fill = row.querySelector(".fill");
+      void fill.offsetWidth;
+      fill.style.width = (v * 100) + "%";
+    });
+
+    result.classList.add("show");
+  }
+
+  function setLoading(on) {
+    btn.disabled = on;
+    btn.classList.toggle("loading", on);
+  }
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.add("show");
+  }
+  function hideError() {
+    errorEl.classList.remove("show");
+  }
+</script>
+</body>
+</html>

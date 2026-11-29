@@ -1,0 +1,4 @@
+Model,Training Accuracy (%),Validation Accuracy (%),Test Accuracy (%),Test Loss
+RNN,26.49,18.05,17.98,6.0014
+LSTM,22.75,18.13,17.04,5.9845
+GRU,24.44,18.53,17.72,5.8745

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Search a trained collection of legal clauses for the most semantically similar matches."
+    />
+    <title>Clause Finder — Legal Clause Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="/static/js/script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <a class="hero-badge" href="/docs" target="_blank" rel="noreferrer">
+            <span aria-hidden="true">⚖</span> Clause Intelligence
+          </a>
+          <h1 id="page-title">Legal Clause <span>Similarity Engine</span></h1>
+          <p class="hero-copy">
+            Search <strong id="library-count">your indexed</strong> legal clauses by meaning —
+            powered by a trained Word2Vec embedding model and cosine similarity.
+          </p>
+        </section>
+
+        <section class="search-panel" aria-label="Search legal clauses">
+          <form id="search-form">
+            <div class="textarea-wrap">
+              <textarea
+                id="query"
+                name="query"
+                placeholder="Describe a legal clause to find similar provisions..."
+                rows="5"
+                maxlength="10000"
+                required
+                aria-label="Legal clause to search"
+              ></textarea>
+            </div>
+
+            <div class="form-options">
+              <label class="filter-control" for="clause-type">
+                <span>FILTER BY TYPE</span>
+                <select id="clause-type" name="clause_type" aria-label="Filter by clause type">
+                  <option value="">All clause types</option>
+                </select>
+              </label>
+              <label class="results-control" for="top-k">
+                <span>RESULTS</span>
+                <select id="top-k" name="top_k" aria-label="Number of matching clauses">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+              <button class="submit-button" id="submit-button" type="submit">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <circle cx="8.5" cy="8.5" r="5.5" />
+                  <path d="m13 13 4 4" />
+                </svg>
+                <span class="button-label">Find similar clauses</span>
+              </button>
+            </div>
+            <div class="suggestions">
+              <span class="suggestions-label">Try:</span>
+              <button class="suggestion-chip" type="button" data-query="Each party shall keep confidential all information disclosed by the other party." data-type="confidentiality">Confidentiality</button>
+              <button class="suggestion-chip" type="button" data-query="This agreement shall be governed by and construed in accordance with the laws of the State of New York." data-type="governing">Governing law</button>
+              <button class="suggestion-chip" type="button" data-query="The employee shall receive an annual base salary payable in accordance with the company's regular payroll practices." data-type="base salary">Base salary</button>
+              <button class="suggestion-chip" type="button" data-query="Either party may terminate this agreement upon thirty days written notice to the other party." data-type="termination">Termination</button>
+            </div>
+            <p class="library-status" id="library-status" role="status" hidden></p>
+          </form>
+        </section>
+
+        <section
+          class="results-section"
+          id="results-section"
+          aria-live="polite"
+          aria-atomic="false"
+          hidden
+        >
+          <div class="results-heading">
+            <h2 id="results-title">Top 5 matches</h2>
+            <span class="result-filter" id="result-filter">All clause types</span>
+          </div>
+          <span class="result-count" id="result-count" hidden></span>
+          <div class="status-message" id="status-message" role="status" hidden></div>
+          <ol class="results-list" id="results-list"></ol>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>For research support only. Matches are informational and not legal advice.</p>
+        <a class="api-link" href="/docs" target="_blank" rel="noreferrer">API documentation</a>
+      </footer>
+    </div>
+  </body>
+</html>

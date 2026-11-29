@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexora Support Translator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Lexora Support Translator</h1>
+            <p class="subtitle">Customer-support translation · NLLB-200 Distilled 600M</p>
+        </header>
+
+        <section class="lang-bar">
+            <div class="field">
+                <label for="source-lang">From</label>
+                <select id="source-lang">
+                    <option value="auto">Auto-detect</option>
+                </select>
+            </div>
+
+            <button id="swap-btn" class="icon-btn" type="button" title="Swap languages" aria-label="Swap languages">&#8646;</button>
+
+            <div class="field">
+                <label for="target-lang">To</label>
+                <select id="target-lang"></select>
+            </div>
+        </section>
+
+        <section class="panels">
+            <div class="panel">
+                <textarea id="input-text" placeholder="Paste a customer message, e.g. Hi, my payment failed again. Error code 404. Please resolve this ASAP." maxlength="5000"></textarea>
+                <div class="panel-footer">
+                    <span id="detect-hint" class="hint"></span>
+                    <span>
+                        <span id="char-count">0 / 5000</span>
+                        <button id="clear-btn" class="link-btn" type="button">Clear</button>
+                    </span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <textarea id="output-text" placeholder="Translation will appear here" readonly></textarea>
+                <div class="panel-footer">
+                    <span id="meta"></span>
+                    <button id="copy-btn" class="link-btn" type="button">Copy</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="actions">
+            <button id="translate-btn" class="primary-btn" type="button">
+                <span class="btn-label">Translate</span>
+                <span class="spinner" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <p id="error" class="error" role="alert"></p>
+
+        <section id="diagnostics" class="diagnostics" hidden>
+            <h2>Pipeline details</h2>
+            <div class="diag-grid">
+                <div class="diag-card">
+                    <h3>Language detection</h3>
+                    <dl id="diag-detection"></dl>
+                </div>
+                <div class="diag-card">
+                    <h3>Protected identifiers</h3>
+                    <div id="diag-identifiers" class="chips"></div>
+                    <p id="diag-identifiers-status" class="small"></p>
+                </div>
+                <div class="diag-card">
+                    <h3>Quality checks</h3>
+                    <ul id="diag-checks" class="checks"></ul>
+                </div>
+            </div>
+            <details class="model-input">
+                <summary>Text sent to the model (after protection &amp; preprocessing)</summary>
+                <pre id="diag-model-input"></pre>
+            </details>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
